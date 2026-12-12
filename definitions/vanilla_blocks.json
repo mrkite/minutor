@@ -1,7 +1,7 @@
 {
   "name": "Vanilla",
   "type": "flatblock",
-  "version": "26.4.6",
+  "version": "26.4.7",
   "data": [
     {
       "name": "minecraft:air",
@@ -7138,6 +7138,114 @@
       "color": "#dfe0dd"
     },
     {
+      "name": "minecraft:calcite_pillar",
+      "color": "#dddedb"
+    },
+    {
+      "name": "minecraft:calcite_slab",
+      "color": "#eaebe8",
+      "transparent": true,
+      "variants": [
+        {
+          "blockstate": "type:top",
+          "spawnontop": true
+        },
+        {
+          "blockstate": "type:double",
+          "spawnontop": true
+        }
+      ]
+    },
+    {
+      "name": "minecraft:calcite_stairs",
+      "color": "#d3d4d1",
+      "transparent": true,
+      "variants": [
+        {
+          "blockstate": "half:top",
+          "spawnontop": true
+        }
+      ]
+    },
+    {
+      "name": "minecraft:calcite_wall",
+      "color": "#dfe0dd",
+      "alpha": 0.7,
+      "transparent": true
+    },
+    {
+      "name": "minecraft:polished_calcite",
+      "color": "#d9dad9"
+    },
+    {
+      "name": "minecraft:polished_calcite_slab",
+      "color": "#e3e4e3",
+      "transparent": true,
+      "variants": [
+        {
+          "blockstate": "type:top",
+          "spawnontop": true
+        },
+        {
+          "blockstate": "type:double",
+          "spawnontop": true
+        }
+      ]
+    },
+    {
+      "name": "minecraft:polished_calcite_stairs",
+      "color": "#cecfce",
+      "transparent": true,
+      "variants": [
+        {
+          "blockstate": "half:top",
+          "spawnontop": true
+        }
+      ]
+    },
+    {
+      "name": "minecraft:polished_calcite_wall",
+      "color": "#d9dad9",
+      "alpha": 0.7,
+      "transparent": true
+    },
+    {
+      "name": "minecraft:polished_calcite_bricks",
+      "color": "#d4d5d5"
+    },
+    {
+      "name": "minecraft:polished_calcite_brick_slab",
+      "color": "#dedfdf",
+      "transparent": true,
+      "variants": [
+        {
+          "blockstate": "type:top",
+          "spawnontop": true
+        },
+        {
+          "blockstate": "type:double",
+          "spawnontop": true
+        }
+      ]
+    },
+    {
+      "name": "minecraft:polished_calcite_brick_stairs",
+      "color": "#c9caca",
+      "transparent": true,
+      "variants": [
+        {
+          "blockstate": "half:top",
+          "spawnontop": true
+        }
+      ]
+    },
+    {
+      "name": "minecraft:polished_calcite_brick_wall",
+      "color": "#d4d5d5",
+      "alpha": 0.7,
+      "transparent": true
+    },
+    {
       "name": "minecraft:candle",
       "color": "#e8c999",
       "alpha": 0.3,
@@ -9193,6 +9301,10 @@
       "color": "#beaf66",
       "alpha": 0.7,
       "transparent": true
+    },
+    {
+      "name": "minecraft:chiseled_soulshale",
+      "color": "#214e4f"
     }
   ],
   "update": "https://github.com/mrkite/minutor/raw/master/definitions/vanilla_blocks.json"
