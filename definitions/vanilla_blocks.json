@@ -1,7 +1,7 @@
 {
   "name": "Vanilla",
   "type": "flatblock",
-  "version": "26.4.5",
+  "version": "26.4.6",
   "data": [
     {
       "name": "minecraft:air",
@@ -3075,12 +3075,6 @@
       "canprovidepower": true
     },
     {
-      "name": "minecraft:snow",
-      "color": "#f0fbfb",
-      "spawninside": true,
-      "transparent": true
-    },
-    {
       "name": "minecraft:ice",
       "color": "#7dadff",
       "alpha": 0.62,
@@ -3160,12 +3154,50 @@
       "transparent": true
     },
     {
-      "name": "minecraft:snow_bricks",
-      "color": "#eef9f9"
+      "name": "minecraft:snow",
+      "color": "#f0fbfb",
+      "spawninside": true,
+      "transparent": true
     },
     {
       "name": "minecraft:snow_block",
       "color": "#f0fbfb"
+    },
+    {
+      "name": "minecraft:snow_bricks",
+      "color": "#eef9f9"
+    },
+    {
+      "name": "minecraft:snow_brick_slab",
+      "color": "#f9ffff",
+      "transparent": true,
+      "variants": [
+        {
+          "blockstate": "type:top",
+          "spawnontop": true
+        },
+        {
+          "blockstate": "type:double",
+          "spawnontop": true
+        }
+      ]
+    },
+    {
+      "name": "minecraft:snow_brick_stairs",
+      "color": "#e2ecec",
+      "transparent": true,
+      "variants": [
+        {
+          "blockstate": "half:top",
+          "spawnontop": true
+        }
+      ]
+    },
+    {
+      "name": "minecraft:snow_brick_wall",
+      "color": "#eef9f9",
+      "alpha": 0.7,
+      "transparent": true
     },
     {
       "name": "minecraft:cactus",
