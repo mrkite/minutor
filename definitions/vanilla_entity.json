@@ -1,7 +1,7 @@
 {
   "name": "Vanilla",
   "type": "entity",
-  "version": "26.3.3a",
+  "version": "26.4.3",
   "data": [
     {
       "category": "Hostile",
@@ -201,6 +201,10 @@
         {
           "id": "parched",
           "color": "#c0c0c0"
+        },
+        {
+          "id": "frostbite",
+          "color": "#628d8c"
         }
       ]
     },
