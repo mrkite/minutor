@@ -1,7 +1,7 @@
 {
   "name": "Vanilla",
   "type": "biome",
-  "version": "26.3.1a",
+  "version": "26.4.3",
   "data18": [
     {
       "id": "minecraft:ocean",
@@ -411,6 +411,15 @@
       "foliagemodifier": "#e68e30",
       "temperature": 0.6,
       "humidity": 0.6
+    },
+    {
+      "id": "minecraft:ice_caves",
+      "color": "#8cd1ff",
+      "watermodifier": "#14559b",
+      "grassmodifier": "#80b497",
+      "foliagemodifier": "#60a17b",
+      "temperature": 0.0,
+      "humidity": 0.0
     }
   ],
   "data": [
