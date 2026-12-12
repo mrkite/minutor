@@ -1,7 +1,7 @@
 {
   "name": "Vanilla",
   "type": "flatblock",
-  "version": "26.4.4",
+  "version": "26.4.5",
   "data": [
     {
       "name": "minecraft:air",
@@ -3118,6 +3118,50 @@
           "color": "#92b7fd"
         }
       ]
+    },
+    {
+      "name": "minecraft:chiseled_packed_ice",
+      "color": "#89a8ee"
+    },
+    {
+      "name": "minecraft:packed_ice_bricks",
+      "color": "#85a6ed"
+    },
+    {
+      "name": "minecraft:packed_ice_brick_slab",
+      "color": "#8baef8",
+      "transparent": true,
+      "variants": [
+        {
+          "blockstate": "type:top",
+          "spawnontop": true
+        },
+        {
+          "blockstate": "type:double",
+          "spawnontop": true
+        }
+      ]
+    },
+    {
+      "name": "minecraft:packed_ice_brick_stairs",
+      "color": "#7e9de1",
+      "transparent": true,
+      "variants": [
+        {
+          "blockstate": "half:top",
+          "spawnontop": true
+        }
+      ]
+    },
+    {
+      "name": "minecraft:packed_ice_brick_wall",
+      "color": "#85a6ed",
+      "alpha": 0.7,
+      "transparent": true
+    },
+    {
+      "name": "minecraft:snow_bricks",
+      "color": "#eef9f9"
     },
     {
       "name": "minecraft:snow_block",
