@@ -155,90 +155,93 @@ GeneratedStructure::tryParseFeatures(QVariant &maybeFeatureMap) {
     QMap<QString, QVariant> featureMap = maybeFeatureMap.toMap();
 
     // loop over all elements in feature map
-    for (auto &feature : featureMap) {
+    for (auto it = featureMap.begin(); it != featureMap.end(); ++it) {
+      auto& feature = it.value();
       // check if the element is also a map
       if ((QMetaType::Type)feature.type() == QMetaType::QVariantMap) {
         // convert it to a real map
         QMap<QString, QVariant> featureProperties = feature.toMap();
+        if (featureProperties.size() == 0) continue; // empty -> next feature in for loop
 
-        // check for required properties
-        if (featureProperties.contains("id") && featureProperties["id"].toString() != "INVALID") {
-          // parse id
-          QString id = featureProperties["id"].toString();
+        QString id = it.key(); // key contains name of feature
+        // check for extra id (omitted starting with 26.4)
+        if (featureProperties.contains("id")) {
+          if (featureProperties["id"].toString() == "INVALID") continue; // INVALID -> next feature in for loop
+          id = featureProperties["id"].toString();
+        }
 
-          GeneratedStructure* structure = new GeneratedStructure();
-          structure->setType("Structure." + id);
-          structure->setDisplay(id);
-          structure->setProperties(featureProperties);
+        GeneratedStructure* structure = new GeneratedStructure();
+        structure->setType("Structure." + id);
+        structure->setDisplay(id);
+        structure->setProperties(featureProperties);
 
-          // base the color on a hash of its type
-          int    hue = qHash(id, 0) % 360;
-          QColor color;
-          color.setHsv(hue, 255, 255, 64);
-          structure->setColor(color);
+        // base the color on a hash of its type
+        int    hue = qHash(id, 0) % 360;
+        QColor color;
+        color.setHsv(hue, 255, 255, 64);
+        structure->setColor(color);
 
-          // this will have to be maintained if new structures are added
-          // that are appearing only in some Dimensions
-          if (structure->type() == "Structure.Fortress") {
-            structure->setDimension("nether");
-          } else if (structure->type() == "Structure.EndCity") {
-            structure->setDimension("end");
-          } else {
-            structure->setDimension("overworld");
-          }
+        // this will have to be maintained if new structures are added
+        // that are appearing only in some Dimensions
+        if (structure->type() == "Structure.Fortress") {
+          structure->setDimension("nether");
+        } else if (structure->type() == "Structure.EndCity") {
+          structure->setDimension("end");
+        } else {
+          structure->setDimension("overworld");
+        }
 
-          // get covered area
-          int minX = INT_MAX;
-          int minY = INT_MAX;
-          int minZ = INT_MAX;
-          int maxX = INT_MIN;
-          int maxY = INT_MIN;
-          int maxZ = INT_MIN;
+        // get covered area
+        int minX = INT_MAX;
+        int minY = INT_MAX;
+        int minZ = INT_MAX;
+        int maxX = INT_MIN;
+        int maxY = INT_MIN;
+        int maxZ = INT_MIN;
+        if (featureProperties.contains("BB") &&
+            (QMetaType::Type)featureProperties["BB"].type() == QMetaType::QVariantList ) {
           // covered area is given directly in feature (<1.17)
-          if (featureProperties.contains("BB") &&
-              (QMetaType::Type)featureProperties["BB"].type() == QMetaType::QVariantList ) {
-            // parse Bounding Box
-            QList<QVariant> bb = featureProperties["BB"].toList();
-            if (bb.size() == 6) {
-              minX = bb[0].toInt();
-              minY = bb[1].toInt();
-              minZ = bb[2].toInt();
-              maxX = bb[3].toInt();
-              maxY = bb[4].toInt();
-              maxZ = bb[5].toInt();
-            }
-          } else {
-            // covered area is given in Children only (starting with 1.17)
-            if (featureProperties.contains("Children")) {
-              // loop over all elements in Children
-              auto children = featureProperties["Children"];
-              if ((QMetaType::Type)children.type() == QMetaType::QVariantList)
-                for (auto &child : children.toList()) {
-                  if ( (QMetaType::Type)child.type() == QMetaType::QVariantMap ) {
-                    QMap<QString, QVariant> childMap = child.toMap();
-                    if (childMap.contains("BB") &&
-                        ( QMetaType::Type)childMap["BB"].type() == QMetaType::QVariantList ) {
-                      QList<QVariant> bb = childMap["BB"].toList();
-                      if (bb.size() == 6) {
-                        minX = std::min<int>(minX, bb[0].toInt());
-                        minY = std::min<int>(minY, bb[1].toInt());
-                        minZ = std::min<int>(minZ, bb[2].toInt());
-                        maxX = std::max<int>(maxX, bb[3].toInt());
-                        maxY = std::max<int>(maxY, bb[4].toInt());
-                        maxZ = std::max<int>(maxZ, bb[5].toInt());
-                      }
+          // -> parse Bounding Box
+          QList<QVariant> bb = featureProperties["BB"].toList();
+          if (bb.size() == 6) {
+            minX = bb[0].toInt();
+            minY = bb[1].toInt();
+            minZ = bb[2].toInt();
+            maxX = bb[3].toInt();
+            maxY = bb[4].toInt();
+            maxZ = bb[5].toInt();
+          }
+        } else {
+          // covered area is given in Children only (starting with 1.17)
+          if (featureProperties.contains("Children")) {
+            // loop over all elements in Children
+            auto children = featureProperties["Children"];
+            if ((QMetaType::Type)children.type() == QMetaType::QVariantList)
+              for (auto &child : children.toList()) {
+                if ( (QMetaType::Type)child.type() == QMetaType::QVariantMap ) {
+                  QMap<QString, QVariant> childMap = child.toMap();
+                  if (childMap.contains("BB") &&
+                      ( QMetaType::Type)childMap["BB"].type() == QMetaType::QVariantList ) {
+                    QList<QVariant> bb = childMap["BB"].toList();
+                    if (bb.size() == 6) {
+                      minX = std::min<int>(minX, bb[0].toInt());
+                      minY = std::min<int>(minY, bb[1].toInt());
+                      minZ = std::min<int>(minZ, bb[2].toInt());
+                      maxX = std::max<int>(maxX, bb[3].toInt());
+                      maxY = std::max<int>(maxY, bb[4].toInt());
+                      maxZ = std::max<int>(maxZ, bb[5].toInt());
                     }
                   }
                 }
-            }
+              }
           }
+        }
 
-          // Only add the structure if it has a non-zero bounding box.
-          // This removes Terralith's bogus zpointer nonsense.
-          if (minX != maxX || minY != maxY || minZ != maxZ) {
-            structure->setBounds( Point(minX, minY, minZ), Point(maxX, maxY, maxZ));
-            ret.append( QSharedPointer<GeneratedStructure>(structure) );
-          }
+        // Only add the structure if it has a non-zero bounding box.
+        // This removes Terralith's bogus zpointer nonsense.
+        if (minX != maxX || minY != maxY || minZ != maxZ) {
+          structure->setBounds( Point(minX, minY, minZ), Point(maxX, maxY, maxZ));
+          ret.append( QSharedPointer<GeneratedStructure>(structure) );
         }
       }
     }
