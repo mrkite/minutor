@@ -1,7 +1,7 @@
 {
   "name": "Vanilla",
   "type": "flatblock",
-  "version": "26.3.7",
+  "version": "26.4.3",
   "data": [
     {
       "name": "minecraft:air",
@@ -3086,6 +3086,19 @@
       "alpha": 0.62,
       "transparent": true,
       "rendercube": true
+    },
+    {
+      "name": "minecraft:ice_crystal",
+      "color": "#a5c4fc",
+      "alpha": 0.3,
+      "transparent": true,
+      "spawninside": true
+    },
+    {
+      "name": "minecraft:icicle",
+      "color": "#8eb4fa",
+      "alpha": 0.7,
+      "transparent": true
     },
     {
       "name": "minecraft:snow_block",
