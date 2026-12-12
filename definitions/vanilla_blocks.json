@@ -1,7 +1,7 @@
 {
   "name": "Vanilla",
   "type": "flatblock",
-  "version": "26.4.3",
+  "version": "26.4.4",
   "data": [
     {
       "name": "minecraft:air",
@@ -3099,6 +3099,25 @@
       "color": "#8eb4fa",
       "alpha": 0.7,
       "transparent": true
+    },
+    {
+      "name": "minecraft:brittle_ice",
+      "color": "#8baef6",
+      "transparent": true,
+      "variants": [
+        {
+          "blockstate": "age:2",
+          "color": "#91b5fa"
+        },
+        {
+          "blockstate": "age:1",
+          "color": "#91b7fd"
+        },
+        {
+          "blockstate": "age:0",
+          "color": "#92b7fd"
+        }
+      ]
     },
     {
       "name": "minecraft:snow_block",
