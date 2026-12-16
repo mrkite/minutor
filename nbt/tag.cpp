@@ -221,10 +221,9 @@ const QString Tag_Double::toString() const {
 // Tag_Byte_Array
 
 Tag_Byte_Array::Tag_Byte_Array(TagDataStream *s) {
-  len = s->r32();
-  if (len) {
-    s->r(len, data);
-  }
+  len = static_cast<qint32>(s->r32());
+  if ((len < 0) || (static_cast<quint32>(len) > s->remaining())) return;
+  s->r8_array(len, data);
 }
 
 int Tag_Byte_Array::length() const {
@@ -267,8 +266,8 @@ const QVariant Tag_String::getData() const {
 // Tag_List
 
 template <class T>
-static void setListData(QList<Tag *> *data, int len,
-                        TagDataStream *s) {
+static void setListData(QList<Tag *> *data, int len, TagDataStream *s) {
+  data->reserve(len);
   for (int i = 0; i < len; i++)
     data->append(new T(s));
 }
@@ -399,10 +398,8 @@ const QVariant Tag_Compound::getData() const {
 // Tag_Int_Array
 
 Tag_Int_Array::Tag_Int_Array(TagDataStream *s) {
-  len = s->r32();
-  data.resize(len);
-  for (int i = 0; i < len; i++)
-    data[i] = s->r32();
+  len = static_cast<qint32>(s->r32());
+  s->r32_array(len, data);
 }
 
 const std::vector<qint32>& Tag_Int_Array::toIntArray() const {
@@ -436,10 +433,8 @@ const QVariant Tag_Int_Array::getData() const {
 // Tag_Long_Array
 
 Tag_Long_Array::Tag_Long_Array(TagDataStream *s) {
-  len = s->r32();
-  data.resize(len);
-  for (int i = 0; i < len; i++)
-    data[i] = s->r64();
+  len = static_cast<qint32>(s->r32());
+  s->r64_array(len, data);
 }
 
 const std::vector<qint64> &Tag_Long_Array::toLongArray() const {
