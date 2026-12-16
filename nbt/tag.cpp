@@ -7,6 +7,14 @@
 #include "nbt/nbt.h"
 
 
+// to prevent memory overflow, we have to limit data structures to a reasonable size
+#define MAX_TAG_BYTE_ARRAY  4096  // in Anvil format (1.2 upwards) no Block or Light array is larger
+#define MAX_TAG_INT_ARRAY   1024  // Biomes in 1.15-1.17
+#define MAX_TAG_LONG_ARRAY  4096  // block_states and data
+#define MAX_TAG_LIST        4096  // palette or Entities, this limits number of Entities per Chunk !
+#define MAX_TAG_COMPOUND    4096  // limit elements in Tag_Compound
+
+
 Tag::Tag() {
 }
 
@@ -221,10 +229,11 @@ const QString Tag_Double::toString() const {
 // Tag_Byte_Array
 
 Tag_Byte_Array::Tag_Byte_Array(TagDataStream *s) {
-  len = s->r32();
-  if (len) {
-    s->r(len, data);
-  }
+  len = static_cast<qint32>(s->r32());
+  if (len <= MAX_TAG_BYTE_ARRAY)
+    s->r8_array(len, data);
+  else 
+    s->skip(len);  // skip entire array
 }
 
 int Tag_Byte_Array::length() const {
@@ -267,10 +276,17 @@ const QVariant Tag_String::getData() const {
 // Tag_List
 
 template <class T>
-static void setListData(QList<Tag *> *data, int len,
-                        TagDataStream *s) {
-  for (int i = 0; i < len; i++)
-    data->append(new T(s));
+static void setListData(QList<Tag *> *data, int len, TagDataStream *s) {
+  if (len <= MAX_TAG_LIST) {
+    data->reserve(len);
+    for (int i = 0; i < len; i++)
+      data->append(new T(s));
+  } else {
+    for (int i = 0; i < len && !s->failed(); i++) {
+      // skip data by constructing a temporary Tag of corresponding type
+      T skipped(s);
+    }
+  }
 }
 
 Tag_List::Tag_List(TagDataStream *s) {
@@ -333,7 +349,8 @@ const QVariant Tag_List::getData() const {
 // Tag_Compound
 
 Tag_Compound::Tag_Compound(TagDataStream *s) {
-  quint8 type;
+  quint32 count = 0;
+  quint8  type;
   while ((type = s->r8()) != TAG_END) { // parse until we reach TAG_END
     quint16 len = s->r16();
     QString key = s->utf8(len);
@@ -353,7 +370,13 @@ Tag_Compound::Tag_Compound(TagDataStream *s) {
       case Tag::TAG_LONG_ARRAY: child = new Tag_Long_Array(s); break;
       default: throw "Unknown tag";
     }
-    children.insert(key, child);
+    if (count < MAX_TAG_COMPOUND) {
+      children.insert(key, child);
+    } else {
+      // to not insert Tags when too many elements in Tag_Compound
+      delete child;
+    }
+    count++;
   }
 }
 
@@ -399,10 +422,16 @@ const QVariant Tag_Compound::getData() const {
 // Tag_Int_Array
 
 Tag_Int_Array::Tag_Int_Array(TagDataStream *s) {
-  len = s->r32();
-  data.resize(len);
-  for (int i = 0; i < len; i++)
-    data[i] = s->r32();
+  len = static_cast<qint32>(s->r32());
+  if (len <= MAX_TAG_INT_ARRAY) {
+    s->r32_array(len, data);
+  } else if (static_cast<quint32>(len) <= s->remaining() / sizeof(qint32)) {
+    // skip entire array
+    s->skip(static_cast<quint32>(len) * sizeof(qint32));
+  } else {
+    s->skip(s->remaining());  // skip until end of stream
+    s->skip(1);               // skip one more byte to trigger failure
+  }
 }
 
 const std::vector<qint32>& Tag_Int_Array::toIntArray() const {
@@ -436,10 +465,16 @@ const QVariant Tag_Int_Array::getData() const {
 // Tag_Long_Array
 
 Tag_Long_Array::Tag_Long_Array(TagDataStream *s) {
-  len = s->r32();
-  data.resize(len);
-  for (int i = 0; i < len; i++)
-    data[i] = s->r64();
+  len = static_cast<qint32>(s->r32());
+  if (len <= MAX_TAG_LONG_ARRAY) {
+    s->r64_array(len, data);
+  } else if (static_cast<quint32>(len) <= s->remaining() / sizeof(qint64)) {
+    // skip entire array
+    s->skip(static_cast<quint32>(len) * sizeof(qint64));
+  } else {
+    s->skip(s->remaining());  // skip until end of stream
+    s->skip(1);               // skip one more byte to trigger failure
+  }
 }
 
 const std::vector<qint64> &Tag_Long_Array::toLongArray() const {
