@@ -129,8 +129,8 @@ class Tag_Byte_Array : public Tag {
   const QString              toString() const override;
   const QVariant             getData() const override;
  private:
+  qint32 len;
   std::vector<quint8> data;
-  int len;
 };
 
 class Tag_String : public Tag {
@@ -145,7 +145,7 @@ class Tag_String : public Tag {
 
 class Tag_List : public Tag {
  public:
-  explicit Tag_List(TagDataStream *s);
+  explicit Tag_List(TagDataStream *s, int recursion = 0);
   ~Tag_List();
 
   const Tag *    at(int index) const override;
@@ -158,7 +158,7 @@ class Tag_List : public Tag {
 
 class Tag_Compound : public Tag {
  public:
-  explicit Tag_Compound(TagDataStream *s);
+  explicit Tag_Compound(TagDataStream *s, int recursion = 0);
   ~Tag_Compound();
 
   bool           has(const QString key) const override;
@@ -179,7 +179,7 @@ class Tag_Int_Array : public Tag {
   const QString              toString() const override;
   const QVariant             getData() const override;
  private:
-  int len;
+  qint32 len;
   std::vector<qint32> data;
 };
 
@@ -192,7 +192,7 @@ class Tag_Long_Array : public Tag {
   const QString              toString() const override;
   const QVariant             getData() const override;
  private:
-  int len;
+  qint32 len;
   std::vector<qint64> data;
 };
 

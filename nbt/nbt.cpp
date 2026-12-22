@@ -10,6 +10,10 @@
 #include "lz4/xxhash.h"
 
 
+// to prevent memory overflow, we have to limit uncmpressed Chunk size
+#define MAX_CHUNK_SIZE  (8*1024*1024)
+
+
 // this handles decoding the gzipped level.dat
 NBT::NBT(const QString level)
   : root(&NBT::Null)  // just in case we die, init with empty data
@@ -63,16 +67,24 @@ void NBT::unpack_zlib(const unsigned char * data, unsigned long length, int wind
   // final buffer for decompressed NBT data
   QByteArray nbt;
 
-  inflateInit2(&stream, windowsize);
+  int err = inflateInit2(&stream, windowsize);
+  if (err != Z_OK) return;  // error during init -> do not decode this Chunk
   do {
     stream.avail_out = CHUNK_SIZE;
     stream.next_out = reinterpret_cast<Bytef *>(buffer);
-    inflate(&stream, Z_NO_FLUSH);
-    nbt.append(buffer, CHUNK_SIZE - stream.avail_out);
-  } while (stream.avail_out == 0);
+    err = inflate(&stream, Z_NO_FLUSH);
+    unsigned int avail_out = CHUNK_SIZE - stream.avail_out;
+    if (nbt.size() + avail_out > MAX_CHUNK_SIZE) {
+      inflateEnd(&stream);
+      return;  // prevent memory overflow -> do not decode this Chunk
+    }
+    nbt.append(buffer, avail_out);
+  } while (err == Z_OK);
   inflateEnd(&stream);
 
-  decode_nbt(nbt.constData(), nbt.size());
+  if (err == Z_STREAM_END) {
+    decode_nbt(nbt.constData(), nbt.size());
+  }
 }
 
 
@@ -89,8 +101,8 @@ static const int LZ4_COMPRESSION_LEVEL_BASE = 10;
 static const unsigned int LZ4_DEFAULT_SEED = 0x9747b28c;
 
 // read an int from Little Endian byte stream
-long readIntLE(const unsigned char * data) {
-  return (data[3] << 24) | (data[2] << 16) | (data[1] << 8) | (data[0]);
+quint32 readIntLE(const unsigned char * data) {
+  return (quint32(data[3]) << 24) | (quint32(data[2]) << 16) | (quint32(data[1]) << 8) | (quint32(data[0]));
 }
 
 void NBT::unpack_lz4(const unsigned char * data, unsigned long length) {
@@ -101,6 +113,9 @@ void NBT::unpack_lz4(const unsigned char * data, unsigned long length) {
   const unsigned char * input = data;
 
   while (static_cast<unsigned long>(input - data) < length) {
+    // check if we have enough data for magic and header
+    const unsigned long header_offset = static_cast<unsigned long>(input - data);
+    if (header_offset > length || length - header_offset < LZ4_MAGIC_LENGTH + 13) return;
     // decode LZ4-Java block header
     for (int m=0; m<LZ4_MAGIC_LENGTH; m++) {
       if (input[m] != LZ4_MAGIC[m]) return;
@@ -109,22 +124,23 @@ void NBT::unpack_lz4(const unsigned char * data, unsigned long length) {
     const unsigned char compression_method = token & 0xF0;
 //   unsigned char compression_level  = LZ4_COMPRESSION_LEVEL_BASE + (token & 0x0F);
     if ((compression_method != LZ4_COMPRESSION_METHOD_RAW) && (compression_method != LZ4_COMPRESSION_METHOD_LZ4)) return;
-    const unsigned long length_compressed  = readIntLE(input + LZ4_MAGIC_LENGTH + 1);
-    const unsigned long length_original    = readIntLE(input + LZ4_MAGIC_LENGTH + 5);
-    const XXH32_hash_t checksum   = readIntLE(input + LZ4_MAGIC_LENGTH + 9);
+    const quint32 length_compressed = readIntLE(input + LZ4_MAGIC_LENGTH + 1);
+    const quint32 length_original   = readIntLE(input + LZ4_MAGIC_LENGTH + 5);
+    const XXH32_hash_t checksum     = readIntLE(input + LZ4_MAGIC_LENGTH + 9);
     input += LZ4_MAGIC_LENGTH + 13;
 
     // special block indicating "no more data"
     if ((length_compressed == 0) && (length_original == 0)) break;
     // error checks
-    if (length_compressed < 0) return;
-    if (length_original < 0) return;
     if ((length_compressed == 0) && (length_original != 0)) return;
     if ((length_original == 0) && (length_compressed != 0)) return;
     if ((compression_method == LZ4_COMPRESSION_METHOD_RAW) && (length_original != length_compressed)) return;
 
     // input buffer overflow check
-    if ((static_cast<unsigned long>(input - data) + length_compressed) > length) return;
+    const unsigned long payload_offset  = static_cast<unsigned long>(input - data);
+    if (payload_offset  > length || length_compressed > length - payload_offset ) return;
+    // output buffer overflow check
+    if (length_original > (MAX_CHUNK_SIZE - nbt.size())) return;
 
     XXH32_hash_t checksum1;
 
@@ -135,8 +151,13 @@ void NBT::unpack_lz4(const unsigned char * data, unsigned long length) {
     } else {
       // decompress one block
       char * buffer = reinterpret_cast<char *>(malloc(length_original));
+      if (buffer == nullptr) return;  // memory allocation error
       int len = LZ4_decompress_safe(reinterpret_cast<const char *>(input), buffer,
                                     length_compressed, length_original);
+      if (len != static_cast<int>(length_original)) {
+        free(buffer);
+        return;  // decompression error
+      }
       checksum1 = XXH32(buffer, length_original, LZ4_DEFAULT_SEED);
       nbt.append(buffer, len);
       free(buffer);
